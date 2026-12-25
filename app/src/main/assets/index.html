@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Suara Komik</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header>
+  <svg class="logo"><use href="#i-logo"/></svg>
+  <div><h1>SUARA KOMIK</h1><p>Naskah jadi suara para tokoh</p></div>
+</header>
+<main>
+  <section id="tab-studio" class="tab on">
+    <div class="panel">
+      <h2><svg><use href="#i-pen"/></svg>NASKAH</h2>
+      <textarea id="script" spellcheck="false" placeholder="Raka: [sedih] Apa salah aku?&#10;Sinta: [marah] Kamu masih tanya?"></textarea>
+      <div class="row">
+        <button class="btn small white" id="sample"><svg><use href="#i-spark"/></svg>Contoh</button>
+        <button class="btn small white" id="clear"><svg><use href="#i-trash"/></svg>Bersihkan</button>
+        <span id="count">0 huruf</span>
+      </div>
+    </div>
+    <button class="btn big red" id="generate"><svg><use href="#i-bolt"/></svg>GENERATE SPEECH</button>
+    <div class="panel yellow hide" id="resumeBox">
+      <p id="resumeText"></p>
+      <button class="btn big green" id="resume"><svg><use href="#i-play"/></svg>LANJUTKAN</button>
+      <button class="btn small white" id="goKeys"><svg><use href="#i-key"/></svg>Pasang key baru</button>
+      <button class="btn small white" id="drop"><svg><use href="#i-trash"/></svg>Batalkan proses</button>
+    </div>
+    <div class="panel blue hide" id="result">
+      <h2><svg><use href="#i-speaker"/></svg>HASIL AUDIO</h2>
+      <div class="player">
+        <button class="round" id="play" aria-label="Putar"><svg><use id="playIcon" href="#i-play"/></svg></button>
+        <div class="grow"><input type="range" id="seek" value="0" min="0" max="1000"><span id="time">0:00 / 0:00</span></div>
+      </div>
+      <button class="btn big yellow" id="download"><svg><use href="#i-down"/></svg>DOWNLOAD .MP3</button>
+      <audio id="audio"></audio>
+    </div>
+  </section>
+
+  <section id="tab-voices" class="tab">
+    <div class="panel">
+      <h2><svg><use href="#i-people"/></svg>PEMERAN</h2>
+      <p>Tokoh dibaca dari naskah. Cek gendernya, ganti suara kalau mau.</p>
+      <div id="cast"></div>
+      <button class="btn small white" id="loadVoices"><svg><use href="#i-refresh"/></svg>Muat suara dari akun</button>
+    </div>
+    <div class="panel">
+      <h2><svg><use href="#i-gear"/></svg>MODEL</h2>
+      <select id="model">
+        <option value="eleven_v3">Eleven v3 (reaksi hidup)</option>
+        <option value="eleven_multilingual_v2">Multilingual v2 (tanpa reaksi)</option>
+      </select>
+    </div>
+  </section>
+
+  <section id="tab-keys" class="tab">
+    <div class="panel">
+      <h2><svg><use href="#i-key"/></svg>API KEY UTAMA</h2>
+      <input type="password" id="mainKey" placeholder="sk_..." autocomplete="off">
+      <span class="badge" id="mainBadge"></span>
+    </div>
+    <div class="panel">
+      <h2><svg><use href="#i-shield"/></svg>KEY CADANGAN</h2>
+      <div id="backups"></div>
+      <button class="btn small green" id="addKey"><svg><use href="#i-plus"/></svg>Tambah cadangan</button>
+      <button class="btn small white" id="resetKeys"><svg><use href="#i-refresh"/></svg>Aktifkan semua lagi</button>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="studio" class="on"><svg><use href="#i-mic"/></svg>Studio</button>
+  <button data-tab="voices"><svg><use href="#i-people"/></svg>Pemeran</button>
+  <button data-tab="keys"><svg><use href="#i-key"/></svg>Kunci</button>
+</nav>
+
+<div id="loading" class="hide">
+  <div class="rays"></div>
+  <div class="stage">
+    <div class="shout" id="shout">WUSH!</div>
+    <div class="micwrap"><i></i><i></i><svg><use href="#i-mic"/></svg></div>
+    <div class="wave"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+    <div class="bubble" id="now">Menyiapkan...</div>
+    <div class="bar"><div id="fill"></div><span id="pct">0%</span></div>
+    <div id="keyInfo"></div>
+    <button class="btn small white" id="stop"><svg><use href="#i-pause"/></svg>Jeda</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-logo" viewBox="0 0 48 48"><path fill="#fff" stroke="#16121F" stroke-width="3" stroke-linejoin="round" d="M4 6h40v28H24L11 44l3-10H4z"/><path fill="#FF4D6D" d="M11 16h5v8h-5zM19 11h5v18h-5zM27 14h5v12h-5zM35 10h5v20h-5z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M4 11h2.5a5.500 5.500 0 0 0 11 0H20a8 8 0 0 1-6.700 7.900V20H17v2.500H7V20h3.700v-1.100A8 8 0 0 1 4 11z"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M3 16.500 15.500 4l4.500 4.500L7.500 21H3zM17 2.500l1-1a2 2 0 0 1 3 0l1.500 1.500a2 2 0 0 1 0 3l-1 1z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 1 3 14h7l-1.500 9L21 9h-8z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3.500v17a1 1 0 0 0 1.500.9l13.500-8.500a1 1 0 0 0 0-1.800L7.500 2.600A1 1 0 0 0 6 3.500z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="3" width="5" height="18" rx="1.500"/><rect x="14" y="3" width="5" height="18" rx="1.500"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M9 2h6v9h5l-8 8-8-8h5zM3 19.500h18V23H3z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8 6a6 6 0 0 1 5.700 4H23v4h-2v4h-4v-4h-3.300A6 6 0 1 1 8 6zm-1 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="8" cy="7" r="4.500"/><circle cx="17.500" cy="8.500" r="3.500"/><path d="M0 21c0-11 16-11 16 0zM16.500 21c0-3-1-5.500-2.500-7 4-3 10-1 10 7z"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M2 8h5l7-6v20l-7-6H2zM16 8.500c3 1.500 3 5.500 0 7zM16.500 3c8 2 8 16 0 18v-3c4-2 4-10 0-12z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M9 2h6l1 2h5v3H3V4h5zM5 9h14l-1.200 13H6.200z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 1 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1 21 4.500V11c0 6-4 10-9 12-5-2-9-6-9-12V4.500z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 1 7 3.300V3h3v9h-9V9h4.500A5.500 5.500 0 0 0 6.500 12H3a9 9 0 0 1 9-9zm-10 9h9v3H6.500a5.500 5.500 0 0 0 11 0H21a9 9 0 0 1-16 2.700V21H2z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 1h4l.6 3 2 .9 2.6-1.700 2.8 2.800-1.700 2.600.8 2 3 .6v4l-3 .6-.8 2 1.700 2.600-2.800 2.800-2.600-1.700-2 .8-.6 3h-4l-.6-3-2-.8-2.600 1.700L2 18.400l1.700-2.600-.8-2-3-.6v-4L3 8.600l.8-2L2.200 4 5 1.200 7.600 3l1.900-.9zm2 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></symbol>
+</svg>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body></html>
